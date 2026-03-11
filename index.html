@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ultimate Retro Computer Museum</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+background:black;
+color:#00ff00;
+font-family:"Courier New",monospace;
+margin:0;
+text-align:center;
+text-shadow:0 0 6px #00ff00;
+}
+body:before{
+content:"";
+position:fixed;
+top:0; left:0;
+width:100%; height:100%;
+background:repeating-linear-gradient(
+0deg,
+rgba(0,0,0,0) 0px,
+rgba(0,0,0,0) 2px,
+rgba(0,255,0,0.05) 3px
+);
+pointer-events:none;
+}
+header{font-size:40px; padding:30px; border-bottom:2px solid #00ff00;}
+nav{padding:15px; border-bottom:1px dashed #00ff00;}
+nav a{color:#00ff00; margin:15px; text-decoration:none;}
+.section{padding:40px;}
+.button{display:inline-block;padding:10px 20px;border:2px solid #00ff00;color:#00ff00;text-decoration:none;margin-top:10px;background:black;cursor:pointer;}
+.blink{animation:blink 1s infinite;}
+@keyframes blink{50%{opacity:0;}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;padding:20px;}
+.card{border:2px solid #00ff00;padding:10px;}
+.card img{width:100%;}
+.floppy{width:70px;cursor:pointer;margin:10px;}
+.mascot{font-size:70px;margin-top:20px;}
+#mines{display:grid;grid-template-columns:repeat(8,40px);gap:4px;justify-content:center;margin:auto;}
+.cell{width:40px;height:40px;border:1px solid #00ff00;cursor:pointer;display:flex;justify-content:center;align-items:center;}
+.cardgame{font-size:30px;cursor:pointer;}
+input,textarea{background:black;color:#00ff00;border:1px solid #00ff00;margin:5px;padding:5px;width:250px;}
+progress{width:300px;}
+.marquee-container{overflow:hidden;white-space:nowrap;}
+.marquee-container p{display:inline-block;padding-left:100%;animation:marquee 15s linear infinite;}
+@keyframes marquee{0%{transform:translate(0,0);}100%{transform:translate(-100%,0);}}
+</style>
+
+<script>
+// Dial-up sound simulation
+function dial(){
+document.getElementById("dialstatus").innerHTML="Dialing...";
+let s=new Audio("https://upload.wikimedia.org/wikipedia/commons/2/2f/Dialup_modem_noises.ogg");
+s.play();
+setTimeout(()=>{document.getElementById("dialstatus").innerHTML="Connected at 56k!"},5000);
+}
+
+// Floppy click
+function floppy(msg){alert(msg);}
+
+// Minesweeper
+let mines=[];
+function createMines(){
+let board=document.getElementById("mines");
+for(let i=0;i<64;i++){
+let cell=document.createElement("div");
+cell.className="cell";
+if(Math.random()<0.15) mines[i]=true;
+cell.onclick=function(){
+if(mines[i]){ cell.innerHTML="💣"; alert("Boom!"); }
+else{ cell.innerHTML="."; }
+};
+board.appendChild(cell);
+}
+}
+
+// Solitaire
+let cards=["🂡","🂱","🃁","🃑","🂢","🂲","🃂","🃒"];
+function drawCard(){ let c=cards[Math.floor(Math.random()*cards.length)]; document.getElementById("card").innerHTML=c; }
+
+// Guestbook
+function sign(){
+let n=document.getElementById("name").value;
+let m=document.getElementById("msg").value;
+if(n && m){
+let p=document.createElement("p");
+p.innerText=n+": "+m;
+document.getElementById("entries").appendChild(p);
+document.getElementById("name").value="";
+document.getElementById("msg").value="";
+}
+}
+
+// Random retro computer
+function randomComputer(){
+let list=["Macintosh 128K","Commodore 64","IBM PC","Apple II","Amiga 500","TRS-80"];
+document.getElementById("retro").innerHTML=list[Math.floor(Math.random()*list.length)];
+}
+
+// Snake game
+let snakeInterval;
+function startSnake(){
+let s=document.getElementById("snake");
+s.innerHTML="";
+let snakePos=[{x:0,y:0}];
+let apple={x:5,y:5};
+let dir="right";
+document.addEventListener("keydown",e=>{
+if(e.key=="ArrowUp") dir="up";
+if(e.key=="ArrowDown") dir="down";
+if(e.key=="ArrowLeft") dir="left";
+if(e.key=="ArrowRight") dir="right";
+});
+snakeInterval=setInterval(()=>{
+let head={...snakePos[snakePos.length-1]};
+if(dir=="up") head.y--;
+if(dir=="down") head.y++;
+if(dir=="left") head.x--;
+if(dir=="right") head.x++;
+snakePos.push(head);
+snakePos.shift();
+let html="";
+for(let y=0;y<10;y++){
+for(let x=0;x<10;x++){
+let cell=false;
+for(let part of snakePos){if(part.x==x && part.y==y) cell=true;}
+if(apple.x==x && apple.y==y) cell="A";
+if(cell===true) html+="🟩"; else if(cell=="A") html+="🍎"; else html+="⬛";
+}
+html+="<br>";
+}
+s.innerHTML=html;
+},300);
+}
+
+// Retro clock
+function updateClock(){
+let d=new Date();
+let h=d.getHours(), m=d.getMinutes(), s=d.getSeconds();
+if(h<10) h="0"+h; if(m<10) m="0"+m; if(s<10) s="0"+s;
+document.getElementById("clock").innerHTML=h+":"+m+":"+s;
+setTimeout(updateClock,1000);
+}
+
+window.onload=function(){
+createMines();
+updateClock();
+};
+</script>
+
+<body>
+
+<header>Ultimate Retro Computer Museum</header>
+
+<div class="marquee-container"><p>WELCOME TO THE ULTIMATE RETRO COMPUTER MUSEUM • DONATE OLD COMPUTERS • 1990s CRAZY FUN!</p></div>
+
+<nav>
+<a href="#about">About</a>
+<a href="#computers">Computers</a>
+<a href="#games">Games</a>
+<a href="#guestbook">Guestbook</a>
+<a href="#extras">Extras</a>
+</nav>
+
+<div class="section" id="about">
+<h2>Our Mission</h2>
+<p>Me and my dad are building a retro computer museum. If you have old computers, please donate!</p>
+<a href="mailto:sinnidanielsinnidexcom@gmail.com" class="button">Donate a Computer</a>
+<br><br>
+<img src="https://media.giphy.com/media/13HgwGsXF0aiGY/giphy.gif" class="mascot">
+<br><br>
+<img src="https://upload.wikimedia.org/wikipedia/commons/7/79/Under_construction_graphic.gif">
+<h3>Clickable Floppy Disks</h3>
+<img class="floppy" onclick="floppy('Opening Museum Files')" src="https://upload.wikimedia.org/wikipedia/commons/0/0c/Floppy_disk_2009_G1.jpg">
+<img class="floppy" onclick="floppy('Launching Retro Program')" src="https://upload.wikimedia.org/wikipedia/commons/0/0c/Floppy_disk_2009_G1.jpg">
+</div>
+
+<div class="section" id="computers">
+<h2>Classic Computers</h2>
+<div class="grid">
+<div class="card"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Computer_macintosh_128k%2C_1984_%28all_about_Apple_onlus%29.jpg/500px-Computer_macintosh_128k%2C_1984_%28all_about_Apple_onlus%29.jpg"><p>Macintosh 128K</p></div>
+<div class="card"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Commodore-64-Computer-FL.jpg/500px-Commodore-64-Computer-FL.jpg"><p>Commodore 64</p></div>
+<div class="card"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/IBM_PC-IMG_7271_%28transparent%29.png/500px-IBM_PC-IMG_7271_%28transparent%29.png"><p>IBM PC</p></div>
+</div>
+</div>
+
+<div class="section" id="games">
+<h2>Minesweeper</h2>
+<div id="mines"></div>
+<h2>Solitaire Card Draw</h2>
+<div id="card" class="cardgame">🂠</div>
+<br>
+<button class="button" onclick="drawCard()">Draw Card</button>
+<h2>Snake Game</h2>
+<div id="snake"></div>
+<button class="button" onclick="startSnake()">Start Snake</button>
+</div>
+
+<div class="section" id="guestbook">
+<h2>90s Guestbook</h2>
+<input id="name" placeholder="Name"><br>
+<textarea id="msg" placeholder="Message"></textarea><br>
+<button class="button" onclick="sign()">Sign Guestbook</button>
+<div id="entries"></div>
+</div>
+
+<div class="section" id="extras">
+<h2>Extras</h2>
+<p>Dial-Up Internet Simulation:</p>
+<button class="button" onclick="dial()">Connect</button>
+<p id="dialstatus"></p>
+<h3>Random Retro Computer Generator</h3>
+<button class="button" onclick="randomComputer()">Show Random Computer</button>
+<p id="retro"></p>
+<h3>CD-ROM Loading Bar</h3>
+<progress value="70" max="100"></progress>
+<h3>Retro Pixel Clock</h3>
+<p id="clock"></p>
+<h3>ASCII Art Rocket</h3>
+<pre>
+      /\
+     /  \
+    |    |
+    |    |
+    |    |
+   /______\
+</pre>
+</div>
+
+<footer>
+<p>Ultimate Retro Computer Museum © 2026</p>
+<p>Visitors: <img src="https://hitwebcounter.com/counter/counter.php?page=12345678&style=0006&nbdigits=6&type=page"></p>
+</footer>
+
+</body>
+</html>
